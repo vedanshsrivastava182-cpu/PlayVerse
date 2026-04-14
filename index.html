@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Vedansh Play Ultimate</title>
+
+<style>
+body {background:#0f0f0f;color:white;font-family:sans-serif;text-align:center}
+.card {background:#1a1a2e;margin:15px;padding:20px;border-radius:12px;box-shadow:0 0 10px #ff416c}
+button {padding:10px;margin:5px;border:none;background:#ff416c;color:white;border-radius:8px}
+input {padding:10px;border-radius:5px;border:none}
+#chatbot {position:fixed;bottom:10px;right:10px;width:260px;background:#222;padding:10px;border-radius:10px}
+</style>
+
+</head>
+
+<body>
+
+<h1>🎮 Vedansh Play Ultimate</h1>
+
+<div class="card">
+<h2>👤 About Creator</h2>
+<p>Made by Vedansh 🚀<br>Started from zero, learning coding & building apps step by step 💪</p>
+</div>
+
+<div class="card">
+<h2>📅 Today</h2>
+<p id="date"></p>
+</div>
+
+<div class="card">
+<h2>🎤 Voice Chat</h2>
+<button onclick="startVoice()">Start Voice</button>
+<p id="voiceStatus"></p>
+</div>
+
+<div class="card">
+<h2>🎲 Games</h2>
+<button onclick="dice()">Dice</button>
+<button onclick="guess()">Guess</button>
+<p id="game"></p>
+</div>
+
+<div class="card">
+<h2>💬 Chat (local)</h2>
+<input id="msg"><button onclick="send()">Send</button>
+<p id="chat"></p>
+</div>
+
+<!-- Chatbot -->
+<div id="chatbot">
+<h3>🤖 Bot</h3>
+<input id="botInput" placeholder="Ask anything">
+<button onclick="bot()">Send</button>
+<p id="botOutput"></p>
+</div>
+
+<!-- PeerJS -->
+<script src="https://unpkg.com/peerjs@1.3.2/dist/peerjs.min.js"></script>
+
+<script>
+
+// DATE
+document.getElementById("date").innerText = new Date().toDateString();
+
+// GAMES
+function dice(){
+let n=Math.floor(Math.random()*6)+1;
+document.getElementById("game").innerText="🎲 Dice: "+n;
+}
+
+function guess(){
+let n=Math.floor(Math.random()*10)+1;
+document.getElementById("game").innerText="🎯 Number: "+n;
+}
+
+// CHAT
+function send(){
+let msg=document.getElementById("msg").value;
+document.getElementById("chat").innerText+="\nYou: "+msg;
+}
+
+// CHATBOT
+function bot(){
+let q=document.getElementById("botInput").value.toLowerCase();
+let res="";
+
+if(q.includes("+")||q.includes("-")||q.includes("*")||q.includes("/")){
+try{res="🧮 Answer: "+eval(q);}catch{res="Error";}
+}
+else if(q.includes("date")){
+res=new Date().toString();
+}
+else if(q.includes("who made")){
+res="👑 Vedansh created this app!";
+}
+else if(q.includes("game")){
+res="🎮 Available: Dice, Guess. Soon football & shooting!";
+}
+else{
+res="🤖 I am your AI assistant";
+}
+
+document.getElementById("botOutput").innerText=res;
+}
+
+// VOICE CHAT
+let peer = new Peer();
+let myStream;
+
+peer.on("open", id=>{
+alert("🎤 Your Voice ID: "+id);
+});
+
+function startVoice(){
+navigator.mediaDevices.getUserMedia({audio:true})
+.then(stream=>{
+  myStream = stream;
+  document.getElementById("voiceStatus").innerText="🎤 Voice Started";
+
+  peer.on("call", call=>{
+    call.answer(stream);
+    call.on("stream", userAudio=>{
+      let audio=document.createElement("audio");
+      audio.srcObject=userAudio;
+      audio.play();
+    });
+  });
+
+  let id = prompt("Enter Friend ID:");
+  if(id){
+    let call = peer.call(id, stream);
+    call.on("stream", userAudio=>{
+      let audio=document.createElement("audio");
+      audio.srcObject=userAudio;
+      audio.play();
+    });
+  }
+
+});
+}
+
+</script>
+
+</body>
+</html>
